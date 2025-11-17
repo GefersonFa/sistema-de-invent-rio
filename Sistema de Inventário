@@ -1,0 +1,110 @@
+#include <iostream>
+#include <vector>
+#include <list>
+#include <string>
+
+using namespace std;
+
+class Produto {
+public:
+    string nome;
+    string categoria;
+    double preco;
+    int estoque;
+
+    Produto(string n, string c, double p, int e)
+        : nome(n), categoria(c), preco(p), estoque(e) {}
+};
+
+vector<Produto> inventario;
+list<Produto> historico; // histórico de vendas
+
+// --------------------------------------------
+// ADICIONAR PRODUTO
+// --------------------------------------------
+void adicionarProduto(const string& nome, const string& categoria, double preco, int estoque) {
+    inventario.push_back(Produto(nome, categoria, preco, estoque));
+}
+
+
+// BUSCAR PRODUTO POR NOME
+
+int buscarProduto(const string& nome) {
+    for (int i = 0; i < inventario.size(); i++) {
+        if (inventario[i].nome == nome)
+            return i;
+    }
+    return -1;
+}
+
+
+// LISTAR PRODUTOS DE UMA CATEGORIA
+
+void listarPorCategoria(const string& categoria) {
+    cout << "\nProdutos da categoria '" << categoria << "':\n";
+
+    for (const auto& p : inventario) {
+        if (p.categoria == categoria) {
+            cout << p.nome << " | R$ " << p.preco << " | Estoque: " << p.estoque << endl;
+        }
+    }
+}
+
+// VALOR TOTAL DO INVENTÁRIO
+
+double calcularValorTotal() {
+    double total = 0;
+
+    for (const auto& p : inventario) {
+        total += p.preco * p.estoque;
+    }
+
+    return total;
+}
+
+// REGISTRAR VENDA
+
+void registrarVenda(const string& nome, int quantidade) {
+    int pos = buscarProduto(nome);
+
+    if (pos == -1) {
+        cout << "Produto não encontrado!\n";
+        return;
+    }
+
+    Produto& prod = inventario[pos];
+
+    if (prod.estoque < quantidade) {
+        cout << "Estoque insuficiente!\n";
+        return;
+    }
+
+    // Remove do estoque
+    prod.estoque -= quantidade;
+
+    // Salva no histórico (com quantidade vendida)
+    historico.push_back(Produto(prod.nome, prod.categoria, prod.preco, quantidade));
+
+    cout << "Venda registrada com sucesso!\n";
+}
+
+// EXEMPLO DE USO
+
+int main() {
+    adicionarProduto("Arroz", "Alimentos", 12.50, 30);
+    adicionarProduto("Feijao", "Alimentos", 9.80, 20);
+    adicionarProduto("Shampoo", "Higiene", 15.00, 15);
+    adicionarProduto("Sabonete", "Higiene", 3.50, 40);
+
+    listarPorCategoria("Alimentos");
+
+    cout << "\nValor total do inventário: R$ " 
+         << calcularValorTotal() << endl;
+
+    registrarVenda("Arroz", 5);
+
+    cout << "\nValor total atualizado: R$ " 
+         << calcularValorTotal() << endl;
+
+    return 0;
+}
